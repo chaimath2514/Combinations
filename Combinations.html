@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>เครื่องมือสร้างใบงานคณิตศาสตร์ เรื่อง การจัดหมู่</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<style>
+:root {
+  --primary: #6366f1;
+  --dark: #3730a3;
+  --secondary: #ec4899;
+  --accent: #f59e0b;
+  --green: #059669;
+  --green-bg: #ecfdf5;
+  --paper1: #eef2ff;
+  --paper2: #fdf2f8;
+  --border: #c7d2fe;
+  --card: #e2e8f0;
+  --ink: #1e293b;
+  --muted: #64748b;
+}
+[data-theme="2"] {
+  --primary: #0284c7;
+  --dark: #075985;
+  --secondary: #38bdf8;
+  --accent: #0ea5e9;
+  --paper1: #f0f9ff;
+  --paper2: #e0f2fe;
+  --border: #bae6fd;
+  --card: #dbeafe;
+}
+[data-theme="3"] {
+  --primary: #059669;
+  --dark: #065f46;
+  --secondary: #34d399;
+  --accent: #d97706;
+  --paper1: #ecfdf5;
+  --paper2: #f0fdf4;
+  --border: #a7f3d0;
+  --card: #d1fae5;
+}
+[data-theme="4"] {
+  --primary: #ea580c;
+  --dark: #9a3412;
+  --secondary: #fb923c;
+  --accent: #eab308;
+  --paper1: #fff7ed;
+  --paper2: #fefce8;
+  --border: #fed7aa;
+  --card: #ffedd5;
+}
+[data-theme="5"] {
+  --primary: #334155;
+  --dark: #0f172a;
+  --secondary: #64748b;
+  --accent: #475569;
+  --paper1: #f8fafc;
+  --paper2: #f1f5f9;
+  --border: #cbd5e1;
+  --card: #e2e8f0;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px;
+  background: radial-gradient(circle at top left, #e0e7ff 0%, #f8fafc 45%, #fce7f3 100%);
+  min-height: 100vh;
+  font-family: 'Kanit', sans-serif;
+  color: var(--ink);
+}
+
+.app {
+  max-width: 1440px;
+  margin: auto;
+  display: grid;
+  grid-template-columns: 350px minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+/* Control Panel */
+.panel {
+  position: sticky;
+  top: 20px;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 24px;
+  box-shadow: 0 20px 45px -15px rgba(15, 23, 42, 0.12);
+  padding: 24px;
+}
+
+.brand-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--paper1);
+  color: var(--dark);
+  border: 1px solid var(--border);
+  font-size: 12px;
+  font-weight: 500;
+  padding: 4px 10px;
+  border-radius: 999px;
+  margin-bottom: 8px;
+}
+
+.panel h1 {
+  font-size: 23px;
+  font-weight: 700;
+  margin: 0;
+  color: var(--dark);
+  letter-spacing: -0.01em;
+}
+
+.sub {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 4px 0 18px;
+}
+
+.divider {
+  height: 1px;
+  background: linear-gradient(90deg, var(--border), transparent);
+  margin: 14px 0;
+}
+
+.field { margin: 12px 0; }
+.field label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13.5px;
+  font-weight: 500;
+  margin-bottom: 5px;
+  color: #334155;
+}
+
+.field select,
+.field input[type="number"],
+.field input[type="text"] {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 11px;
+  font: 400 14px 'Kanit', sans-serif;
+  background: #ffffff;
+  color: #1e293b;
+  transition: all 0.2s ease;
+}
+
+.field select:focus,
+.field input:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 18%, transparent);
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.hint {
+  font-size: 11.5px;
+  color: var(--muted);
+  line-height: 1.45;
+  margin-top: 4px;
+}
+
+/* Theme Selector */
+.theme-row {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 7px;
+}
+.theme-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 11px;
+  padding: 7px 4px;
+  background: white;
+  cursor: pointer;
+  font: 400 11.5px 'Kanit', sans-serif;
+  color: #475569;
+  transition: all 0.15s ease;
+}
+.theme-btn .dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px rgba(255,255,255,0.6);
+}
+.theme-btn.active {
+  border-color: var(--primary);
+  background: var(--paper1);
+  color: var(--dark);
+  font-weight: 600;
+}
+
+/* Action Buttons */
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+  margin-top: 18px;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 0;
+  border-radius: 12px;
+  padding: 11px 12px;
+  color: white;
+  font: 500 14px 'Kanit', sans-serif;
+  cursor: pointer;
+  box-shadow: 0 6px 14px -4px rgba(15, 23, 42, 0.2);
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+.btn:hover { filter: brightness(1.06); transform: translateY(-1px); }
+.btn:active { transform: translateY(0); }
+.btn-full { grid-column: 1 / -1; }
+.generate { background: linear-gradient(135deg, var(--primary), var(--dark)); }
+.answers { background: linear-gradient(135deg, #10b981, #059669); }
+.print { background: linear-gradient(135deg, #f43f5e, #e11d48); }
+.jpg { background: linear-gradient(135deg, #0ea5e9, #2563eb); }
+
+.note {
+  background: #f8fafc;
+  border: 1px dashed #cbd5e1;
+  border-radius: 12px;
+  margin-top: 16px;
+  padding: 10px 12px;
+  font-size: 11.5px;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+/* Preview Area */
+.preview {
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 24px;
+  box-shadow: 0 20px 45px -15px rgba(15, 23, 42, 0.08);
+  padding: 20px 24px 30px;
+}
+
+.preview-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 18px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #e2e8f0;
+}
+.preview-head h2 {
+  font-size: 17px;
+  font-weight: 600;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.preview-pill {
+  background: white;
+  border: 1px solid #e2e8f0;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  color: #475569;
+  font-weight: 500;
+}
+
+/* A4 Sheet Styling */
+.sheet {
+  position: relative;
+  background: #ffffff;
+  width: 100%;
+  max-width: 860px;
+  margin: 0 auto 28px;
+  padding: 34px 38px 28px;
+  min-height: 1120px;
+  border-radius: 6px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 12px 32px -8px rgba(15, 23, 42, 0.12);
+  display: flex;
+  flex-direction: column;
+}
+.sheet:not(:first-child) {
+  break-before: page;
+  page-break-before: always;
+}
+
+/* Decorative Top Banner */
+.sheet-banner {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(125deg, var(--paper1) 0%, #ffffff 52%, var(--paper2) 100%);
+  border: 2px solid var(--border);
+  border-radius: 18px;
+  padding: 18px 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+.sheet-banner::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(var(--primary) 1px, transparent 1px);
+  background-size: 16px 16px;
+  opacity: 0.08;
+  pointer-events: none;
+}
+.banner-left { position: relative; z-index: 1; }
+.subject-tag {
+  display: inline-block;
+  background: var(--primary);
+  color: #ffffff;
+  font-size: 11.5px;
+  font-weight: 500;
+  padding: 3px 11px;
+  border-radius: 999px;
+  letter-spacing: 0.02em;
+  margin-bottom: 6px;
+}
+.sheet-banner h1 {
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--dark);
+  margin: 0;
+  line-height: 1.25;
+}
+.sheet-subtitle {
+  font-size: 13.5px;
+  color: #475569;
+  margin: 3px 0 0;
+}
+
+.banner-right {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.set-badge {
+  background: #ffffff;
+  border: 1.5px solid var(--primary);
+  color: var(--dark);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 5px 13px;
+  border-radius: 11px;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+}
+.level-badge {
+  font-size: 11.5px;
+  color: var(--muted);
+  background: rgba(255,255,255,0.85);
+  border: 1px solid var(--border);
+  padding: 2px 10px;
+  border-radius: 999px;
+}
+
+/* Student Info Box */
+.student-bar {
+  display: grid;
+  grid-template-columns: 2.1fr 1.1fr 0.9fr;
+  gap: 10px;
+  margin: 14px 0 12px;
+}
+.info-box {
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 11px;
+  padding: 8px 12px;
+  font-size: 13.5px;
+  color: #334155;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+.info-box strong {
+  color: var(--dark);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.dotted-line {
+  flex: 1;
+  border-bottom: 1.5px dotted #94a3b8;
+  height: 16px;
+}
+.score-box {
+  background: var(--paper1);
+  border: 1.5px solid var(--border);
+  justify-content: center;
+  font-weight: 600;
+  color: var(--dark);
+}
+
+/* Instruction Callout */
+.instruction {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #ffffff;
+  border: 1.5px solid var(--border);
+  border-left: 5px solid var(--primary);
+  padding: 9px 14px;
+  border-radius: 11px;
+  font-size: 13.5px;
+  color: #334155;
+  margin-bottom: 16px;
+}
+.instruction-icon {
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background: var(--paper1);
+  color: var(--primary);
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+
+/* Questions Grid */
+.questions {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px 16px;
+  flex: 1;
+  align-content: start;
+}
+
+.q {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: #ffffff;
+  border: 1.5px solid var(--card);
+  border-radius: 14px;
+  padding: 11px 14px;
+  min-height: 80px;
+  break-inside: avoid;
+}
+.q.wide-q {
+  grid-column: 1 / -1;
+}
+.q-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.num {
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  background: linear-gradient(135deg, var(--primary), var(--dark));
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+  font-size: 13.5px;
+  font-weight: 600;
+  flex-shrink: 0;
+  margin-top: 1px;
+  box-shadow: 0 3px 8px -2px color-mix(in srgb, var(--primary) 45%, transparent);
+}
+.expr {
+  font-family: 'Sarabun', 'Kanit', sans-serif;
+  font-size: 17px;
+  font-weight: 700;
+  color: #0f172a;
+  line-height: 1.42;
+}
+.expr.word-problem {
+  font-size: 14.5px;
+  font-weight: 600;
+}
+
+/* Binomial / Combination notation styling */
+.comb {
+  display: inline-flex;
+  align-items: center;
+  font-family: 'Sarabun', 'Kanit', sans-serif;
+  font-weight: 700;
+  vertical-align: middle;
+  margin: 0 2px;
+}
+.comb-paren {
+  font-size: 26px;
+  font-weight: 300;
+  line-height: 1;
+  color: var(--dark);
+}
+.comb-stack {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.05;
+  padding: 0 3px;
+  font-size: 13.5px;
+}
+
+/* Answer / Workspace Area */
+.q-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 8px;
+  padding-top: 6px;
+  border-top: 1px dashed #e2e8f0;
+}
+.ans-label {
+  font-size: 12.5px;
+  color: var(--muted);
+  font-weight: 500;
+}
+.blank {
+  min-width: 115px;
+  height: 24px;
+  border-bottom: 1.5px dotted #94a3b8;
+  text-align: center;
+  font-family: 'Sarabun', 'Kanit', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--green);
+  padding: 0 8px;
+}
+
+/* Show-Work Mode */
+.questions.work-mode .q {
+  min-height: 126px;
+}
+.work-lines {
+  display: none;
+  margin-top: 8px;
+}
+.questions.work-mode .work-lines {
+  display: block;
+}
+.work-line {
+  min-height: 24px;
+  border-bottom: 1px dashed #cbd5e1;
+  font-family: 'Sarabun', 'Kanit', sans-serif;
+  font-size: 13px;
+  color: #047857;
+  padding: 2px 4px;
+  display: flex;
+  align-items: center;
+  line-height: 1.35;
+}
+
+/* Revealed Answer State */
+.show-answers .blank {
+  border-bottom: 0;
+  background: var(--green-bg);
+  border: 1px solid #a7f3d0;
+  border-radius: 7px;
+  height: auto;
+  min-height: 26px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Footer */
+.sheet-footer {
+  margin-top: 20px;
+  padding-top: 10px;
+  border-top: 1px solid #e2e8f0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 11.5px;
+  color: #94a3b8;
+}
+.formula-hint {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  padding: 3px 10px;
+  border-radius: 6px;
+  color: #64748b;
+  white-space: nowrap;
+}
+
+.saving {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(4px);
+  z-index: 50;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  font-size: 17px;
+  font-weight: 500;
+}
+
+@media (max-width: 960px) {
+  body { padding: 14px; }
+  .app { grid-template-columns: 1fr; }
+  .panel { position: static; }
+  .sheet { padding: 24px 20px; min-height: 0; }
+}
+@media (max-width: 600px) {
+  .sheet-banner { flex-direction: column; align-items: flex-start; }
+  .banner-right { align-items: flex-start; flex-direction: row; }
+  .student-bar { grid-template-columns: 1fr; }
+  .questions { grid-template-columns: 1fr; }
+  .sheet-footer { flex-direction: column; align-items: flex-start; }
+}
+@media print {
+  body { padding: 0; background: #ffffff; }
+  .app { display: block; max-width: none; }
+  .panel, .preview-head { display: none !important; }
+  .preview { padding: 0; border: 0; box-shadow: none; background: #ffffff; border-radius: 0; }
+  .sheet {
+    border: 0;
+    box-shadow: none;
+    border-radius: 0;
+    max-width: none;
+    min-height: 278mm;
+    padding: 8mm 10mm;
+    margin: 0;
+    break-after: page;
+    page-break-after: always;
+  }
+  .sheet:last-child { break-after: auto; page-break-after: auto; }
+  .q { break-inside: avoid; }
+  @page { size: A4; margin: 6mm; }
+}
+</style>
+</head>
+<body data-theme="1">
+
+<div class="app">
+  <aside class="panel">
+    <div class="brand-badge">✦ Smart Math Worksheet</div>
+    <h1>สร้างใบงานการจัดหมู่</h1>
+    <p class="sub">ปรับแต่งโจทย์ รูปแบบพื้นที่ทำ และส่งออก A4 ได้ทันที</p>
+
+    <div class="field">
+      <label for="schoolName">ชื่อรายวิชา / หัวข้อย่อย</label>
+      <input id="schoolName" type="text" value="คณิตศาสตร์เพิ่มเติม • หลักการนับเบื้องต้นและความน่าจะเป็น" placeholder="ระบุชื่อรายวิชาหรือระดับชั้น">
+    </div>
+
+    <div class="field">
+      <label for="mode">รูปแบบโจทย์การจัดหมู่</label>
+      <select id="mode">
+        <option value="evaluate">การหาค่า C(n, r) และสัญลักษณ์การจัดหมู่</option>
+        <option value="addsub">การบวกและการลบจำนวนวิธีจัดหมู่</option>
+        <option value="multiply">การคูณจำนวนวิธีจัดหมู่ (กฎผลคูณ)</option>
+        <option value="word_basic">โจทย์ปัญหาเลือกของทั่วไป</option>
+        <option value="word_cond">โจทย์ปัญหาเลือกแบบมีเงื่อนไข</option>
+        <option value="geometry">โจทย์เรขาคณิต (จุด เส้นตรง รูปหลายเหลี่ยม)</option>
+        <option value="property">สมบัติการจัดหมู่ C(n,r) = C(n,n−r) และผลรวม</option>
+        <option value="mixed" selected>แบบผสม (คำนวณ โจทย์ปัญหา และเรขาคณิต)</option>
+      </select>
+    </div>
+
+    <div class="grid-2">
+      <div class="field">
+        <label for="count">จำนวนข้อ / แผ่น</label>
+        <input id="count" type="number" min="1" max="30" value="10">
+      </div>
+      <div class="field">
+        <label for="sheetCount">จำนวนชุด (แผ่น)</label>
+        <input id="sheetCount" type="number" min="1" max="30" value="1">
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="field">
+        <label for="maxN">ค่า n สูงสุด</label>
+        <select id="maxN">
+          <option value="6">ไม่เกิน 6</option>
+          <option value="8">ไม่เกิน 8</option>
+          <option value="10" selected>ไม่เกิน 10</option>
+          <option value="12">ไม่เกิน 12</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="level">ระดับความยาก</label>
+        <select id="level">
+          <option value="easy">ง่าย</option>
+          <option value="medium" selected>ปานกลาง</option>
+          <option value="hard">ยาก</option>
+        </select>
+      </div>
+    </div>
+    <div class="hint" id="levelHint">ปานกลาง: ผสมการคำนวณ การคูณจัดหมู่ และโจทย์ปัญหา</div>
+
+    <div class="field">
+      <label for="layoutStyle">รูปแบบพื้นที่ตอบของนักเรียน</label>
+      <select id="layoutStyle">
+        <option value="compact" selected>ช่องเติมคำตอบ (กะทัดรัด)</option>
+        <option value="work">มีบรรทัดแสดงวิธีทำ + ช่องตอบ</option>
+      </select>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="field">
+      <label>ธีมสีใบงาน</label>
+      <div class="theme-row">
+        <button type="button" data-t="1" class="theme-btn active"><span class="dot" style="background:#6366f1"></span>ม่วง</button>
+        <button type="button" data-t="2" class="theme-btn"><span class="dot" style="background:#0284c7"></span>ฟ้า</button>
+        <button type="button" data-t="3" class="theme-btn"><span class="dot" style="background:#059669"></span>เขียว</button>
+        <button type="button" data-t="4" class="theme-btn"><span class="dot" style="background:#ea580c"></span>ส้ม</button>
+        <button type="button" data-t="5" class="theme-btn"><span class="dot" style="background:#334155"></span>เทา</button>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="btn generate btn-full" id="new">⟳ สุ่มโจทย์ชุดใหม่</button>
+      <button type="button" class="btn answers btn-full" id="toggle">✓ แสดงเฉลย</button>
+      <button type="button" class="btn print" id="pdf">▣ พิมพ์ / PDF</button>
+      <button type="button" class="btn jpg" id="image">▧ บันทึก JPG</button>
+    </div>
+
+    <div class="note">
+      <strong>สูตรที่ใช้:</strong> C(n, r) = n! / [(n−r)!r!] และ C(n, r) = C(n, n−r) กำหนดให้ 0 ≤ r ≤ n โดยสุ่มไม่ซ้ำข้อในชุดเดียวกัน
+    </div>
+  </aside>
+
+  <main class="preview">
+    <div class="preview-head">
+      <h2>📄 ตัวอย่างใบงานขนาด A4</h2>
+      <span class="preview-pill" id="total">1 แผ่น • 10 ข้อต่อแผ่น</span>
+    </div>
+    <div id="sheets"></div>
+  </main>
+</div>
+
+<div class="saving" id="saving">กำลังสร้างไฟล์ภาพความละเอียดสูง กรุณารอสักครู่…</div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+let worksheets = [], answersVisible = false;
+
+const fact = n => { let v = 1; for (let i = 2; i <= n; i++) v *= i; return v; };
+const combVal = (n, r) => {
+  if (r < 0 || r > n) return 0;
+  r = Math.min(r, n - r);
+  let num = 1, den = 1;
+  for (let i = 1; i <= r; i++) {
+    num *= (n - r + i);
+    den *= i;
+  }
+  return Math.round(num / den);
+};
+const combHtml = (n, r) => `<span class="comb"><span class="comb-paren">(</span><span class="comb-stack"><span>${n}</span><span>${r}</span></span><span class="comb-paren">)</span></span>`;
+const rand = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
+const fmt = n => n.toLocaleString("en-US");
+
+function makeQuestion(kind, level, maxN) {
+  const cap = level === "easy" ? Math.min(maxN, 7) : level === "medium" ? Math.min(maxN, 10) : maxN;
+
+  if (kind === "evaluate") {
+    const n = rand(2, cap);
+    const r = level === "easy" ? rand(1, Math.min(3, n)) : rand(0, n);
+    const val = combVal(n, r);
+    const useParen = rand(0, 1) === 0;
+    const expr = useParen ? `จงหาค่าของ ${combHtml(n, r)}` : `จงหาค่าของ C(${n}, ${r})`;
+    const explanation = `C(${n}, ${r}) = ${n}! / (${n - r}!${r}!) = ${fmt(val)}`;
+    return { expr, ans: `${fmt(val)} วิธี`, explanation, isWord: false };
+  }
+
+  if (kind === "addsub") {
+    const n1 = rand(3, cap), r1 = rand(1, n1 - 1);
+    const n2 = rand(2, cap), r2 = rand(1, n2);
+    const v1 = combVal(n1, r1), v2 = combVal(n2, r2);
+    const isAdd = (level === "easy" || v1 >= v2) ? rand(0, 1) === 0 : false;
+    if (isAdd) {
+      const sum = v1 + v2;
+      return {
+        expr: `${combHtml(n1, r1)} + ${combHtml(n2, r2)}`,
+        ans: `${fmt(sum)}`,
+        explanation: `${fmt(v1)} + ${fmt(v2)} = ${fmt(sum)}`,
+        isWord: false
+      };
+    } else {
+      const [a1, b1, va, a2, b2, vb] = v1 >= v2 ? [n1, r1, v1, n2, r2, v2] : [n2, r2, v2, n1, r1, v1];
+      const diff = va - vb;
+      return {
+        expr: `${combHtml(a1, b1)} − ${combHtml(a2, b2)}`,
+        ans: `${fmt(diff)}`,
+        explanation: `${fmt(va)} − ${fmt(vb)} = ${fmt(diff)}`,
+        isWord: false
+      };
+    }
+  }
+
+  if (kind === "multiply") {
+    const n1 = rand(3, Math.min(cap, 8)), r1 = rand(1, Math.min(3, n1 - 1));
+    const n2 = rand(2, Math.min(cap, 7)), r2 = rand(1, Math.min(3, n2));
+    const v1 = combVal(n1, r1), v2 = combVal(n2, r2);
+    const prod = v1 * v2;
+    return {
+      expr: `${combHtml(n1, r1)} × ${combHtml(n2, r2)}`,
+      ans: `${fmt(prod)}`,
+      explanation: `C(${n1},${r1}) × C(${n2},${r2}) = ${fmt(v1)} × ${fmt(v2)} = ${fmt(prod)}`,
+      isWord: false
+    };
+  }
+
+  if (kind === "word_basic") {
+    const templates = [
+      () => {
+        const n = rand(5, cap), r = rand(2, Math.min(4, n - 1));
+        const ans = combVal(n, r);
+        return {
+          expr: `มีนักเรียน ${n} คน ต้องการเลือกตัวแทนห้อง ${r} คน จะเลือกได้กี่วิธี`,
+          ans: `${fmt(ans)} วิธี`,
+          explanation: `C(${n}, ${r}) = ${fmt(ans)} วิธี`,
+          isWord: true
+        };
+      },
+      () => {
+        const n = rand(5, cap), r = rand(2, Math.min(4, n - 1));
+        const ans = combVal(n, r);
+        return {
+          expr: `บนชั้นวางมีหนังสือแตกต่างกัน ${n} เล่ม ต้องการหยิบมาอ่าน ${r} เล่ม จะหยิบได้กี่วิธี`,
+          ans: `${fmt(ans)} วิธี`,
+          explanation: `C(${n}, ${r}) = ${fmt(ans)} วิธี`,
+          isWord: true
+        };
+      },
+      () => {
+        const n = rand(5, cap), r = rand(2, Math.min(3, n - 1));
+        const ans = combVal(n, r);
+        return {
+          expr: `ต้องการทำน้ำผลไม้ผสมจากผลไม้แตกต่างกัน ${n} ชนิด โดยใช้ผลไม้ ${r} ชนิด จะทำได้กี่แบบ`,
+          ans: `${fmt(ans)} แบบ`,
+          explanation: `C(${n}, ${r}) = ${fmt(ans)} แบบ`,
+          isWord: true
+        };
+      }
+    ];
+    return templates[rand(0, templates.length - 1)]();
+  }
+
+  if (kind === "word_cond") {
+    const m = rand(3, Math.min(6, cap - 2));
+    const f = rand(3, Math.min(6, cap - 2));
+    const rm = rand(1, Math.min(2, m));
+    const rf = rand(1, Math.min(2, f));
+    const ans = combVal(m, rm) * combVal(f, rf);
+    return {
+      expr: `มีผู้ชาย ${m} คน และผู้หญิง ${f} คน ต้องการจัดคณะกรรมการ ${rm + rf} คน ที่ประกอบด้วยผู้ชาย ${rm} คน และผู้หญิง ${rf} คน ได้กี่วิธี`,
+      ans: `${fmt(ans)} วิธี`,
+      explanation: `C(${m},${rm}) × C(${f},${rf}) = ${combVal(m, rm)} × ${combVal(f, rf)} = ${fmt(ans)} วิธี`,
+      isWord: true
+    };
+  }
+
+  if (kind === "geometry") {
+    const shapes = [
+      { name: "ส่วนของเส้นตรง", pts: 2 },
+      { name: "รูปสามเหลี่ยม", pts: 3 },
+      { name: "รูปสี่เหลี่ยม", pts: 4 }
+    ];
+    const s = shapes[level === "easy" ? rand(0, 1) : rand(0, 2)];
+    const n = rand(Math.max(5, s.pts + 1), cap);
+    const ans = combVal(n, s.pts);
+    return {
+      expr: `กำหนดจุด ${n} จุดบนเส้นรอบวงกลม โดยไม่มี 3 จุดใดอยู่บนเส้นตรงเดียวกัน จะสร้าง${s.name}ได้กี่รูป`,
+      ans: `${fmt(ans)} รูป`,
+      explanation: `C(${n}, ${s.pts}) = ${fmt(ans)} รูป`,
+      isWord: true
+    };
+  }
+
+  // property
+  const n = rand(4, cap);
+  const r = rand(1, Math.floor(n / 2));
+  const comp = n - r;
+  const val = combVal(n, r);
+  const subKind = rand(0, 1);
+  if (subKind === 0) {
+    return {
+      expr: `ถ้า ${combHtml(n, r)} = ${fmt(val)} แล้ว ${combHtml(n, comp)} มีค่าเท่าใด`,
+      ans: `${fmt(val)}`,
+      explanation: `จากสมบัติ C(n, r) = C(n, n−r) จะได้ C(${n}, ${comp}) = C(${n}, ${r}) = ${fmt(val)}`,
+      isWord: false
+    };
+  } else {
+    return {
+      expr: `จงหาค่าของ ${combHtml(n, r)} − ${combHtml(n, comp)}`,
+      ans: `0`,
+      explanation: `C(${n}, ${r}) = C(${n}, ${comp}) = ${fmt(val)} จึงลบกันได้ 0`,
+      isWord: false
+    };
+  }
+}
+
+function generate() {
+  const count = Math.max(1, Math.min(30, Number($("count").value) || 10));
+  $("count").value = count;
+  const sheetCount = Math.max(1, Math.min(30, Number($("sheetCount").value) || 1));
+  $("sheetCount").value = sheetCount;
+
+  const maxN = Number($("maxN").value);
+  const level = $("level").value;
+  const mode = $("mode").value;
+
+  let kinds;
+  if (mode === "mixed") {
+    if (level === "easy") kinds = ["evaluate", "addsub", "word_basic", "property"];
+    else if (level === "medium") kinds = ["evaluate", "multiply", "word_basic", "word_cond", "geometry"];
+    else kinds = ["multiply", "word_cond", "geometry", "addsub", "property"];
+  } else {
+    kinds = [mode];
+  }
+
+  const globallySeen = new Set();
+  worksheets = [];
+
+  for (let page = 0; page < sheetCount; page++) {
+    const items = [], seen = new Set();
+    let tries = 0;
+    while (items.length < count && tries < count * sheetCount * 160) {
+      tries++;
+      const q = makeQuestion(kinds[rand(0, kinds.length - 1)], level, maxN);
+      const key = q.expr.replace(/<[^>]*>/g, "");
+      if (!seen.has(key) && !globallySeen.has(key)) {
+        seen.add(key);
+        globallySeen.add(key);
+        items.push(q);
+      }
+    }
+    let fallback = 0;
+    while (items.length < count && fallback < count * 120) {
+      fallback++;
+      const q = makeQuestion(kinds[rand(0, kinds.length - 1)], level, maxN);
+      const key = q.expr.replace(/<[^>]*>/g, "");
+      if (!seen.has(key)) {
+        seen.add(key);
+        items.push(q);
+      }
+    }
+    worksheets.push(items);
+  }
+  render();
+}
+
+function render() {
+  const levelNames = { easy: "ระดับง่าย", medium: "ระดับปานกลาง", hard: "ระดับท้าทาย" };
+  const levelText = levelNames[$("level").value];
+  const isWorkMode = $("layoutStyle").value === "work";
+  const subtitle = $("schoolName").value.trim() || "คณิตศาสตร์เพิ่มเติม • หลักการนับเบื้องต้นและความน่าจะเป็น";
+
+  $("total").textContent = `${worksheets.length} แผ่น • ${$("count").value || 10} ข้อต่อแผ่น`;
+
+  $("sheets").innerHTML = worksheets.map((items, page) => `
+    <section class="sheet ${answersVisible ? "show-answers" : ""}">
+      <header class="sheet-banner">
+        <div class="banner-left">
+          <span class="subject-tag">ใบงานคณิตศาสตร์</span>
+          <h1>เรื่อง การจัดหมู่ (Combinations)</h1>
+          <p class="sheet-subtitle">${escapeHtml(subtitle)}</p>
+        </div>
+        <div class="banner-right">
+          <div class="set-badge">ชุดที่ ${page + 1} / ${worksheets.length}</div>
+          <span class="level-badge">${levelText}</span>
+        </div>
+      </header>
+
+      <div class="student-bar">
+        <div class="info-box"><strong>ชื่อ–สกุล</strong><span class="dotted-line"></span></div>
+        <div class="info-box"><strong>ชั้น</strong><span class="dotted-line"></span><strong>เลขที่</strong><span class="dotted-line"></span></div>
+        <div class="info-box score-box">คะแนน ............ / ${items.length}</div>
+      </div>
+
+      <div class="instruction">
+        <span class="instruction-icon">✎</span>
+        <span><strong>คำชี้แจง:</strong> จงหาคำตอบของโจทย์การจัดหมู่ในแต่ละข้อต่อไปนี้ให้ถูกต้อง โดยคำนึงถึงหลักการนับและเงื่อนไขของโจทย์</span>
+      </div>
+
+      <div class="questions ${isWorkMode ? "work-mode" : ""}">
+        ${items.map((q, i) => `
+          <div class="q ${q.isWord && isWorkMode ? "wide-q" : ""}">
+            <div class="q-top">
+              <span class="num">${i + 1}</span>
+              <span class="expr ${q.isWord ? "word-problem" : ""}">${q.expr}</span>
+            </div>
+            <div class="work-lines">
+              <div class="work-line">${answersVisible ? "แนวคิด: " + q.explanation : ""}</div>
+            </div>
+            <div class="q-bottom">
+              <span class="ans-label">${answersVisible ? "เฉลย =" : "ตอบ"}</span>
+              <span class="blank">${answersVisible ? q.ans : ""}</span>
+            </div>
+          </div>
+        `).join("")}
+      </div>
+
+      <footer class="sheet-footer">
+        <span>ฝึกคิดอย่างเป็นระบบ เข้าใจคณิตศาสตร์อย่างมีความหมาย</span>
+        <span class="formula-hint">สูตร: C(n, r) = n! / [(n−r)!r!]</span>
+      </footer>
+    </section>
+  `).join("");
+
+  $("toggle").textContent = answersVisible ? "✕ ซ่อนเฉลย" : "✓ แสดงเฉลย";
+}
+
+function escapeHtml(str) {
+  return str.replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+}
+
+$("new").addEventListener("click", generate);
+$("toggle").addEventListener("click", () => { answersVisible = !answersVisible; render(); });
+$("pdf").addEventListener("click", () => window.print());
+
+$("image").addEventListener("click", async () => {
+  const overlay = $("saving");
+  overlay.style.display = "flex";
+  try {
+    await document.fonts.ready;
+    const sheets = document.querySelectorAll(".sheet");
+    for (let i = 0; i < sheets.length; i++) {
+      const canvas = await html2canvas(sheets[i], { scale: 2, backgroundColor: "#ffffff", useCORS: true });
+      const a = document.createElement("a");
+      a.href = canvas.toDataURL("image/jpeg", 0.96);
+      a.download = `${answersVisible ? "เฉลย" : "ใบงาน"}-การจัดหมู่-ชุดที่-${i + 1}.jpg`;
+      a.click();
+      await new Promise(r => setTimeout(r, 250));
+    }
+  } catch (e) {
+    alert("ไม่สามารถสร้างไฟล์ JPG ได้ กรุณาลองใหม่");
+    console.error(e);
+  } finally {
+    overlay.style.display = "none";
+  }
+});
+
+["mode", "count", "sheetCount", "maxN", "level"].forEach(id => $(id).addEventListener("change", generate));
+["layoutStyle", "schoolName"].forEach(id => $(id).addEventListener("input", render));
+
+$("level").addEventListener("change", () => {
+  $("levelHint").textContent = {
+    easy: "ง่าย: ตัวเลขไม่ใหญ่ เน้นคำนวณพื้นฐาน โจทย์เลือกง่าย และสมบัติ C(n,r)",
+    medium: "ปานกลาง: ผสมการคำนวณ การคูณจัดหมู่ และโจทย์ปัญหา",
+    hard: "ยาก: เน้นโจทย์เลือกแบบมีเงื่อนไข โจทย์เรขาคณิต และการคำนวณซับซ้อนขึ้น"
+  }[$("level").value];
+});
+
+document.querySelectorAll("[data-t]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.body.dataset.theme = btn.dataset.t;
+    document.querySelectorAll("[data-t]").forEach(x => x.classList.toggle("active", x === btn));
+  });
+});
+
+generate();
+</script>
+</body>
+</html>
